@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Prototype architecture
+- `public/site/` is a standalone handwritten HTML/CSS site with real local media and relative links; no scripts or framework dependencies, so GitHub Pages can serve it without building.
+- The TanStack `/` route only redirects to `/site/index.html`; keep the preview framework out of the published folder.
+- GitHub Pages deploys only `public/site/` from `main` or a manual run on `main`, requiring `index.html`; never include private briefing material in repository documentation.

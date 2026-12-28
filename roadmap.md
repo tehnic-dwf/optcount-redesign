@@ -1,8 +1,12 @@
-# Roadmap
+# Step 1
 
-Building is paused: the user is still discussing the plan.
+- [x] Create index.html, check.html, check-report.html and simple journey.html in public/site/.
+- [x] Add one stylesheet, real local fonts, logo and icons, noindex and .nojekyll.
+- [x] Redirect the preview entry to /site/index.html.
+- [x] Add main-push and manual GitHub Pages deployment of public/site/, requiring index.html.
+- [x] Check the report order, adjacent developer link, mobile layouts, navigation and static assets.
+- [x] Check the public Pages address; it returned 404, so publication is not confirmed.
 
-- [x] Save fonts, logo, icons and mascot image from optcount.com
-- [x] Brand tokens (colours, fonts, radii, shadows) in src/styles.css
-- [ ] Agree the plan with the user: redesign direction, which pages, and the GitHub Pages repo/link
-- [ ] Then: plain HTML/CSS version for GitHub Pages (header with burger menu, footer, pages)
+- [ ] Confirm the public address after Git sync and a successful Pages workflow run; this waits on the external deployment.
+
+Stop after Step 1. Step 2 is not authorised.
