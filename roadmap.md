@@ -1,12 +1,10 @@
-# Step 2
+# Step 3
 
-- [x] Read the exact screen copy, data and approved visual rules.
-- [x] Fix the back-link and label separation in look.css.
-- [x] Create signup, setup-banner, setup-install, setup-done and day-30 as static illustrations.
-- [x] Connect existing links without changing finished copy or layout.
-- [x] Check the customer path, fixed example data, mobile layouts and equal banner choices.
-- [x] Run delivery tests and read build results.
+- [x] Read the supplied next-step instructions and screen specifications.
+- [ ] Update phone menus, short headers, footer naming and destination links.
+- [ ] Create move.html, pricing.html, tested.html, support.html, support-reply.html and leave.html.
+- [ ] Complete journey.html with four linked paths.
+- [ ] Walk all four journeys and check links, fixed data, scripts, labels and narrow layouts.
+- [ ] Run delivery tests, read build results and check public deployment status.
 
-Stop after Step 2. Step 3 is not authorised.
-
-Public signup returned 404 during this check; Step 2 deployment is not yet confirmed.
+Stop after Step 3. The optional Romanian page is not authorised.
