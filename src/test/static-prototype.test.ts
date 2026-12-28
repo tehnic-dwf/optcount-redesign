@@ -77,6 +77,7 @@ describe("Static prototype delivery rules", () => {
       const document = new DOMParser().parseFromString(readFileSync(resolve(site, screen), "utf8"), "text/html");
       const menu = Array.from(document.querySelectorAll('nav[aria-label="Mobile navigation"] a')).map((link) => `${link.textContent?.replace(/\s+/g, " ").trim()}>${link.getAttribute("href")}`);
       if (publicScreens.includes(screen)) {
+        if (screen === "index.html") expect(menu.shift()).toBe("RO>ro/index.html");
         expect(menu).toEqual(["Pricing>pricing.html", "Move from another tool>move.html", "How we test it>tested.html", "Start free>signup.html", "Log in>day-30.html", "Write to us →>support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
       } else {
         expect(menu).toEqual([]);
@@ -127,7 +128,7 @@ describe("Static prototype delivery rules", () => {
     expect(html).not.toMatch(/<script\b|<form\b|\son\w+\s*=|javascript:|wa\.me|whatsapp\.com|tel:|https?:/i);
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     const menu = Array.from(document.querySelectorAll('nav[aria-label="Meniu pentru telefon"] a')).map((link) => `${link.textContent?.replace(/\s+/g, " ").trim()}>${link.getAttribute("href")}`);
-    expect(menu).toEqual(["Prețuri>../pricing.html", "Ai deja alt banner?>../move.html", "Cum testăm>../tested.html", "Începe gratuit>../signup.html", "Intră în cont>../day-30.html", "WhatsApp07•• ••• •••Exemplu>../support.html", "Scrie-ne →>../support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
+    expect(menu).toEqual(["EN>../index.html", "Prețuri>../pricing.html", "Ai deja alt banner?>../move.html", "Cum testăm>../tested.html", "Începe gratuit>../signup.html", "Intră în cont>../day-30.html", "WhatsApp07•• ••• •••Exemplu>../support.html", "Scrie-ne →>../support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
     expect(document.querySelector(".menu-whatsapp .example")?.textContent).toBe("Exemplu");
     expect(document.querySelector(".menu-company")?.textContent).toBe("STAR PLUS EVENTS SRL, BucureștiCUI RO24208379Paginile următoare sunt în engleză.");
     expect(html.replace(/RO24208379|2026|14:07|10\.000|60\.000|120\.000/g, "")).not.toMatch(/\d{4,}/);
@@ -145,8 +146,11 @@ describe("Static prototype delivery rules", () => {
       if (!link.classList.contains("header-check")) expect(noted).toBe(true);
     }
     const english = new DOMParser().parseFromString(readFileSync(resolve(site, "index.html"), "utf8"), "text/html");
-    expect(Array.from(english.querySelectorAll('a[href="ro/index.html"]')).map((link) => link.textContent)).toEqual(["RO", "RO"]);
-    expect(Array.from(document.querySelectorAll('a[href="../index.html"]')).map((link) => link.textContent)).toEqual(["EN", "EN"]);
+    expect(Array.from(english.querySelectorAll('a[href="ro/index.html"]')).map((link) => link.textContent)).toEqual(["RO", "RO", "RO"]);
+    expect(Array.from(document.querySelectorAll('a[href="../index.html"]')).map((link) => link.textContent)).toEqual(["EN", "EN", "EN"]);
+    expect(document.querySelector("nav[aria-label=\"Meniu pentru telefon\"] > :first-child")?.textContent).toBe("EN / RO");
+    expect(english.querySelector("nav[aria-label=\"Mobile navigation\"] > :first-child")?.textContent).toBe("EN / RO");
+    expect(readdirSync(site).filter((name) => name.endsWith(".html") && readFileSync(resolve(site, name), "utf8").includes("menu-lang"))).toEqual(["index.html"]);
     const order = (page: Document) => Array.from(page.querySelectorAll("main > section")).map((section) => section.className);
     expect(order(document)).toEqual(order(english));
   });
