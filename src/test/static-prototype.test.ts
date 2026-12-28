@@ -137,9 +137,9 @@ describe("Static prototype delivery rules", () => {
     expect(Array.from(html.matchAll(/<script\b[^>]*>/gi)).map((match) => match[0])).toEqual(['<script src="../assets/demo.js" defer>']);
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     const menu = Array.from(document.querySelectorAll('nav[aria-label="Meniu pentru telefon"] a')).map((link) => `${link.textContent?.replace(/\s+/g, " ").trim()}>${link.getAttribute("href")}`);
-    expect(menu).toEqual(["EN>../index.html", "Prețuri>pricing.html", "Ai deja alt banner?>move.html", "Cum testăm>tested.html", "Începe gratuit>../signup.html", "Intră în cont>../day-30.html", "WhatsApp07•• ••• •••Exemplu>support.html", "Scrie-ne →>support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
+    expect(menu).toEqual(["EN>../index.html", "Prețuri>pricing.html", "Ai deja alt banner?>move.html", "Cum testăm>tested.html", "Începe gratuit>signup.html", "Intră în cont>day-30.html", "WhatsApp07•• ••• •••Exemplu>support.html", "Scrie-ne →>support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
     expect(document.querySelector(".menu-whatsapp .example")?.textContent).toBe("Exemplu");
-    expect(document.querySelector(".menu-company")?.textContent).toBe("STAR PLUS EVENTS SRL, BucureștiCUI RO24208379Contul și instalarea sunt încă în engleză.");
+    expect(document.querySelector(".menu-company")?.textContent).toBe("STAR PLUS EVENTS SRL, BucureștiCUI RO24208379");
     expect(html.replace(/<svg[\s\S]*?<\/svg>|RO24208379|2026|14:07|10\.000|60\.000|120\.000/g, "")).not.toMatch(/\d{4,}/);
     for (const link of document.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href") ?? "";
@@ -156,8 +156,7 @@ describe("Static prototype delivery rules", () => {
         expect(link.textContent).toBe("EN");
         continue;
       }
-      const noted = link.textContent?.includes("în engleză") || link.nextElementSibling?.textContent === "în engleză" || link.closest("nav")?.textContent?.includes("în engleză") || link.closest(".hero-copy, .closing-box, .section-grid > div")?.querySelector(".en-line")?.textContent === "Contul și instalarea sunt încă în engleză.";
-      if (["../signup.html", "../day-30.html"].includes(href)) expect(noted).toBe(true);
+      if (href.startsWith("../")) expect(href).toBe("../journey.html");
     }
     const english = new DOMParser().parseFromString(readFileSync(resolve(site, "index.html"), "utf8"), "text/html");
     expect(Array.from(english.querySelectorAll('a[href="ro/index.html"]')).map((link) => link.textContent)).toEqual(["RO", "RO", "RO"]);

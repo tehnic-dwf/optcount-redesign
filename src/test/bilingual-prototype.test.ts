@@ -4,12 +4,14 @@ import { describe, expect, it } from "vitest";
 
 const site = resolve("public/site");
 const translated = ["check.html", "check-report.html", "pricing.html", "move.html", "tested.html", "support.html", "support-reply.html"];
+const accountScreens = ["signup.html", "setup-banner.html", "setup-install.html", "setup-done.html", "day-30.html", "leave.html"];
+const allTranslated = [...translated, ...accountScreens];
 const parse = (file: string) => new DOMParser().parseFromString(readFileSync(resolve(site, file), "utf8"), "text/html");
 
 describe("Bilingual static prototype", () => {
-  it("adds only the seven authorised Romanian files with the existing main structure", () => {
-    expect(readdirSync(resolve(site, "ro")).filter((file) => file.endsWith(".html")).sort()).toEqual(["index.html", ...translated].sort());
-    for (const file of translated) {
+  it("ships all fourteen authorised Romanian files with the existing main structure", () => {
+    expect(readdirSync(resolve(site, "ro")).filter((file) => file.endsWith(".html")).sort()).toEqual(["index.html", ...allTranslated].sort());
+    for (const file of allTranslated) {
       const ro = parse(`ro/${file}`);
       const en = parse(file);
       expect(ro.documentElement.lang).toBe("ro");
@@ -18,14 +20,19 @@ describe("Bilingual static prototype", () => {
       expect(ro.querySelectorAll("form, script")).toHaveLength(file === "pricing.html" ? 1 : 0);
       if (file === "pricing.html") expect(ro.querySelector("script")?.getAttribute("src")).toBe("../assets/pricing.js");
       expect(ro.querySelectorAll(".header-check").length).toBe(en.querySelectorAll(".header-check").length);
-      const count = file === "support-reply.html" ? 1 : 3;
+      const count = file === "support-reply.html" || accountScreens.includes(file) ? 1 : 3;
       expect(ro.querySelectorAll(`.lang a[href="../${file}"]`)).toHaveLength(count);
       expect(en.querySelectorAll(`.lang a[href="ro/${file}"]`)).toHaveLength(count);
+      if (accountScreens.includes(file)) {
+        expect(ro.querySelectorAll("header a")).toHaveLength(1);
+        expect(en.querySelectorAll("header a")).toHaveLength(1);
+        expect(ro.querySelectorAll("header .lang")).toHaveLength(0);
+      }
     }
   });
 
   it("resolves every Romanian link and anchor, retaining the single shared map", () => {
-    for (const file of ["index.html", ...translated]) {
+    for (const file of ["index.html", ...allTranslated]) {
       const ro = parse(`ro/${file}`);
       for (const link of ro.querySelectorAll("a[href]")) {
         const href = link.getAttribute("href") ?? "";
@@ -37,8 +44,9 @@ describe("Bilingual static prototype", () => {
       }
       expect(ro.querySelector('.footer-nav a[href="../journey.html"]')).not.toBeNull();
       for (const link of ro.querySelectorAll('a[href^="../"]:not([lang="en"])')) {
-        expect(link.getAttribute("href")).toMatch(/^\.\.\/(?:signup|setup-banner|setup-install|setup-done|day-30|leave|journey)\.html$/);
+        expect(link.getAttribute("href")).toBe("../journey.html");
       }
+      expect(ro.querySelectorAll(".en-line, p:empty:not([role=\"status\"])")).toHaveLength(0);
     }
     const map = parse("journey.html");
     expect(map.querySelectorAll(".path-card")).toHaveLength(4);
@@ -46,7 +54,24 @@ describe("Bilingual static prototype", () => {
     expect(map.querySelectorAll('.map-step[lang="en"]')).toHaveLength(23);
     expect(map.querySelectorAll('.map-step[lang="ro"]')).toHaveLength(23);
     for (const link of map.querySelectorAll('.map-step[lang="ro"] a')) expect(existsSync(resolve(site, link.getAttribute("href") ?? ""))).toBe(true);
-    expect(map.querySelectorAll('.map-step[lang="ro"] a[href^="ro/setup"], .map-step[lang="ro"] a[href="ro/signup.html"], .map-step[lang="ro"] a[href="ro/day-30.html"], .map-step[lang="ro"] a[href="ro/leave.html"]')).toHaveLength(0);
+    expect(map.querySelectorAll('.map-step[lang="ro"] a')).toHaveLength(23);
+    expect(map.querySelectorAll(".map-pending-name")).toHaveLength(0);
+    for (const row of map.querySelectorAll(".path-steps li")) {
+      expect(row.querySelector('.map-step[lang="ro"] a')?.getAttribute("href")).toBe("ro/" + row.querySelector('.map-step[lang="en"] a')?.getAttribute("href"));
+    }
+  });
+
+  it("keeps the followed Romanian record identical from home through installation, day 30 and leaving", () => {
+    const records = ["index.html", "setup-done.html", "day-30.html", "leave.html"].map((file) => {
+      const record = parse(`ro/${file}`).querySelector('[aria-label="Exemplu de dovadă"]');
+      expect(record).not.toBeNull();
+      expect(record?.querySelector("time")?.getAttribute("datetime")).toBe("2026-12-01T14:07");
+      expect(Array.from(record?.querySelectorAll("dd") ?? []).map((el) => el.textContent)).toEqual(["permis", "refuzat", "1", "/cos"]);
+      return record?.innerHTML.replace(/ data-out="\w+"/g, "");
+    });
+    expect(records[1]).toBe(records[0]);
+    expect(records[2]).toBe(records[0]);
+    expect(records[3]).toBe(records[0]);
   });
 
   it("formats all nineteen slider stops in Romanian with the same prices as English", () => {

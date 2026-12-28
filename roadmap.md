@@ -1,8 +1,7 @@
-# Seven Romanian screens and bilingual map
+# Final six Romanian screens
 
-- [x] Create the seven Romanian screens with supplied text and shared navigation.
-- [x] Connect matching language switches and Romanian home links.
-- [x] Add Romanian slider formatting without changing calculations.
-- [x] Make the existing prototype map bilingual; leave six deferred screens untranslated.
-- [x] Update and run tests for new pages and bilingual pricing.
-- [x] Check layout, all links and language switches at the four requested widths.
+- [x] Create six Romanian account screens with supplied text and footer switches.
+- [x] Connect all Romanian links and complete Romanian map steps.
+- [x] Remove the obsolete English-screen note without leftover empty lines.
+- [x] Update and run tests for all Romanian files and record consistency.
+- [x] Check four widths, matching switches, and all four journeys in both languages.
