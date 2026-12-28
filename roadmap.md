@@ -1,6 +1,5 @@
-# Romanian home page
+# Clickable banner on the home pages
 
-- [x] ro/index.html with the brief's Romanian copy, the supplied phone menu and the "în engleză" notes.
-- [x] EN / RO link on both home pages.
-- [x] Checked at 320, 375, 768 and 1280 px, every link clicked, EN / RO both ways.
-- [ ] Public address shows the Romanian page (waits on the GitHub Pages run after this change reaches main).
+- [x] Supplied demo HTML, demo.js and CSS added to index.html and ro/index.html.
+- [x] Checked at 320, 375, 768 and 1280 px on both pages.
+- [ ] Public address shows it (waits on the GitHub Pages run after this change reaches main).

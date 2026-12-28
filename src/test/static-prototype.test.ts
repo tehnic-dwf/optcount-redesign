@@ -15,7 +15,7 @@ describe("Static prototype delivery rules", () => {
       expect(record?.textContent).toContain("14:07 · shop.example");
       expect(record?.querySelector(".example")?.textContent).toBe("Example");
       expect(Array.from(record?.querySelectorAll("dd") ?? []).map((item) => item.textContent)).toEqual(["allowed", "not allowed", "1", "/cart"]);
-      return record?.innerHTML;
+      return record?.innerHTML.replace(/ data-out="\w+"/g, "");
     });
     expect(records[1]).toBe(records[0]);
     expect(records[2]).toBe(records[0]);
@@ -38,10 +38,13 @@ describe("Static prototype delivery rules", () => {
       const html = readFileSync(resolve(site, screen), "utf8");
       expect(html).not.toMatch(/<form\b|\son\w+\s*=|javascript:/i);
       const scripts = Array.from(html.matchAll(/<script\b[^>]*>/gi)).map((match) => match[0]);
-      expect(scripts).toEqual(screen === "pricing.html" ? ['<script src="assets/pricing.js" defer>'] : []);
+      const allowedScripts: Record<string, string[]> = { "pricing.html": ['<script src="assets/pricing.js" defer>'], "index.html": ['<script src="assets/demo.js" defer>'] };
+      expect(scripts).toEqual(allowedScripts[screen] ?? []);
     }
-    expect(readdirSync(resolve(site, "assets")).filter((name) => name.endsWith(".js"))).toEqual(["pricing.js"]);
-    expect(readFileSync(resolve(site, "assets/pricing.js"), "utf8")).not.toMatch(/https?:|import\s|require\(|fetch\(/);
+    expect(readdirSync(resolve(site, "assets")).filter((name) => name.endsWith(".js"))).toEqual(["demo.js", "pricing.js"]);
+    for (const script of ["pricing.js", "demo.js"]) {
+      expect(readFileSync(resolve(site, "assets", script), "utf8")).not.toMatch(/https?:|import\s|require\(|fetch\(|XMLHttpRequest|sendBeacon|localStorage|sessionStorage|cookie\b|indexedDB/);
+    }
   });
 
   it("keeps navigation relative and points every unfinished destination to an existing screen", () => {
@@ -125,13 +128,14 @@ describe("Static prototype delivery rules", () => {
     const document = new DOMParser().parseFromString(html, "text/html");
     expect(document.documentElement.getAttribute("lang")).toBe("ro");
     expect(html).not.toMatch(/[şţŞŢ]/);
-    expect(html).not.toMatch(/<script\b|<form\b|\son\w+\s*=|javascript:|wa\.me|whatsapp\.com|tel:|https?:/i);
+    expect(html).not.toMatch(/<form\b|\son\w+\s*=|javascript:|wa\.me|whatsapp\.com|tel:|https?:/i);
+    expect(Array.from(html.matchAll(/<script\b[^>]*>/gi)).map((match) => match[0])).toEqual(['<script src="../assets/demo.js" defer>']);
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     const menu = Array.from(document.querySelectorAll('nav[aria-label="Meniu pentru telefon"] a')).map((link) => `${link.textContent?.replace(/\s+/g, " ").trim()}>${link.getAttribute("href")}`);
     expect(menu).toEqual(["EN>../index.html", "Prețuri>../pricing.html", "Ai deja alt banner?>../move.html", "Cum testăm>../tested.html", "Începe gratuit>../signup.html", "Intră în cont>../day-30.html", "WhatsApp07•• ••• •••Exemplu>../support.html", "Scrie-ne →>../support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
     expect(document.querySelector(".menu-whatsapp .example")?.textContent).toBe("Exemplu");
     expect(document.querySelector(".menu-company")?.textContent).toBe("STAR PLUS EVENTS SRL, BucureștiCUI RO24208379Paginile următoare sunt în engleză.");
-    expect(html.replace(/RO24208379|2026|14:07|10\.000|60\.000|120\.000/g, "")).not.toMatch(/\d{4,}/);
+    expect(html.replace(/<svg[\s\S]*?<\/svg>|RO24208379|2026|14:07|10\.000|60\.000|120\.000/g, "")).not.toMatch(/\d{4,}/);
     for (const link of document.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href") ?? "";
       if (href.startsWith("#") || href.startsWith("mailto:")) continue;
@@ -153,6 +157,39 @@ describe("Static prototype delivery rules", () => {
     expect(readdirSync(site).filter((name) => name.endsWith(".html") && readFileSync(resolve(site, name), "utf8").includes("menu-lang"))).toEqual(["index.html"]);
     const order = (page: Document) => Array.from(page.querySelectorAll("main > section")).map((section) => section.className);
     expect(order(document)).toEqual(order(english));
+  });
+
+  it.each([
+    ["index.html", "allowed", "not allowed"],
+    ["ro/index.html", "permis", "refuzat"],
+  ])("changes the example record on %s to the choice made in the banner", (file, yes, no) => {
+    const parsed = new DOMParser().parseFromString(readFileSync(resolve(site, file), "utf8"), "text/html");
+    document.documentElement.lang = parsed.documentElement.lang;
+    document.body.innerHTML = parsed.body.innerHTML;
+    const view = window as unknown as Record<string, unknown>;
+    view["matchMedia"] = () => ({ matches: true });
+    view["IntersectionObserver"] = class { observe() {} };
+    if (!("innerText" in HTMLElement.prototype)) Object.defineProperty(HTMLElement.prototype, "innerText", { get(this: HTMLElement) { return this.textContent; }, configurable: true });
+    new Function(readFileSync(resolve(site, "assets/demo.js"), "utf8"))();
+    const press = (name: string) => document.querySelector<HTMLElement>(`[data-act="${name}"]`)?.click();
+    const shown = () => ["statistics", "ads"].map((name) => document.querySelector(`[data-out="${name}"]`)?.textContent);
+    const banner = document.querySelector<HTMLElement>(".consent");
+    expect(shown()).toEqual([yes, no]);
+    press("accept");
+    expect(shown()).toEqual([yes, yes]);
+    expect(banner?.hidden).toBe(true);
+    press("reopen");
+    expect(banner?.hidden).toBe(false);
+    press("reject");
+    expect(shown()).toEqual([no, no]);
+    press("reopen");
+    press("customize");
+    const ads = document.querySelector<HTMLInputElement>('[data-cat="ads"]');
+    if (ads) ads.checked = true;
+    press("save");
+    expect(shown()).toEqual([no, yes]);
+    expect(document.querySelector(".record-time")?.textContent).toMatch(/^\d\d:\d\d · shop\.example$/);
+    document.body.innerHTML = "";
   });
 
   it("ships the actual local font files required by the standalone stylesheet", () => {

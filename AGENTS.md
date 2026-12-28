@@ -30,6 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Prototype architecture
-- `public/site/` is a standalone handwritten HTML/CSS site with real local media and relative links; no framework dependencies and no scripts except `assets/pricing.js` (price slider, loaded only by `pricing.html`; the user's single stated exception), so GitHub Pages can serve it without building.
+- `public/site/` is a standalone handwritten HTML/CSS site with real local media and relative links; no framework dependencies and no scripts except the two the user allowed: `assets/pricing.js` (price slider, only on `pricing.html`) and `assets/demo.js` (home banner demo, only on the two home pages); no library or CDN, so GitHub Pages can serve it without building.
 - The TanStack `/` route only redirects to `/site/index.html`; keep the preview framework out of the published folder.
 - GitHub Pages deploys only `public/site/` from `main` or a manual run on `main`, requiring `index.html`; never include private briefing material in repository documentation.
