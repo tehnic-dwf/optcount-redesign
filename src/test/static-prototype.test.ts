@@ -50,7 +50,11 @@ describe("Static prototype delivery rules", () => {
       for (const link of document.querySelectorAll("a[href]")) {
         const href = link.getAttribute("href") ?? "";
         if (href.startsWith("#") || href.startsWith("mailto:")) continue;
-        expect(href).toMatch(/^[^/:]+\.html$/);
+        if (screen === "index.html" && href === "ro/index.html") {
+          expect(link.textContent).toBe("RO");
+        } else {
+          expect(href).toMatch(/^[^/:]+\.html$/);
+        }
         expect(existsSync(resolve(site, href))).toBe(true);
       }
     }
@@ -113,6 +117,38 @@ describe("Static prototype delivery rules", () => {
     for (const screen of screens) {
       for (const [amount] of readFileSync(resolve(site, screen), "utf8").matchAll(/€\d+/g)) expect(allowed.has(amount)).toBe(true);
     }
+  });
+
+  it("ships the Romanian home page with its own menu, an example-only WhatsApp line and working language links", () => {
+    const html = readFileSync(resolve(site, "ro/index.html"), "utf8");
+    const document = new DOMParser().parseFromString(html, "text/html");
+    expect(document.documentElement.getAttribute("lang")).toBe("ro");
+    expect(html).not.toMatch(/[şţŞŢ]/);
+    expect(html).not.toMatch(/<script\b|<form\b|\son\w+\s*=|javascript:|wa\.me|whatsapp\.com|tel:|https?:/i);
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+    const menu = Array.from(document.querySelectorAll('nav[aria-label="Meniu pentru telefon"] a')).map((link) => `${link.textContent?.replace(/\s+/g, " ").trim()}>${link.getAttribute("href")}`);
+    expect(menu).toEqual(["Prețuri>../pricing.html", "Ai deja alt banner?>../move.html", "Cum testăm>../tested.html", "Începe gratuit>../signup.html", "Intră în cont>../day-30.html", "WhatsApp07•• ••• •••Exemplu>../support.html", "Scrie-ne →>../support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
+    expect(document.querySelector(".menu-whatsapp .example")?.textContent).toBe("Exemplu");
+    expect(document.querySelector(".menu-company")?.textContent).toBe("STAR PLUS EVENTS SRL, BucureștiCUI RO24208379Paginile următoare sunt în engleză.");
+    expect(html.replace(/RO24208379|2026|14:07|10\.000|60\.000|120\.000/g, "")).not.toMatch(/\d{4,}/);
+    for (const link of document.querySelectorAll("a[href]")) {
+      const href = link.getAttribute("href") ?? "";
+      if (href.startsWith("#") || href.startsWith("mailto:")) continue;
+      if (href === "index.html") continue;
+      expect(href).toMatch(/^\.\.\/[^/:]+\.html$/);
+      expect(existsSync(resolve(site, "ro", href))).toBe(true);
+      if (href === "../index.html") {
+        expect(link.textContent).toBe("EN");
+        continue;
+      }
+      const noted = link.textContent?.includes("în engleză") || link.nextElementSibling?.textContent === "în engleză" || link.closest("nav")?.textContent?.includes("în engleză") || link.closest(".hero-copy, .closing-box, .section-grid > div")?.querySelector(".en-line")?.textContent === "Paginile următoare sunt în engleză.";
+      if (!link.classList.contains("header-check")) expect(noted).toBe(true);
+    }
+    const english = new DOMParser().parseFromString(readFileSync(resolve(site, "index.html"), "utf8"), "text/html");
+    expect(Array.from(english.querySelectorAll('a[href="ro/index.html"]')).map((link) => link.textContent)).toEqual(["RO", "RO"]);
+    expect(Array.from(document.querySelectorAll('a[href="../index.html"]')).map((link) => link.textContent)).toEqual(["EN", "EN"]);
+    const order = (page: Document) => Array.from(page.querySelectorAll("main > section")).map((section) => section.className);
+    expect(order(document)).toEqual(order(english));
   });
 
   it("ships the actual local font files required by the standalone stylesheet", () => {
