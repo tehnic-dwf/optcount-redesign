@@ -1,18 +1,11 @@
-# Step 1 visual corrections
+# Step 1 approved look
 
-- [x] Create index.html, check.html, check-report.html and simple journey.html in public/site/.
-- [x] Add one stylesheet, real local fonts, logo and icons, noindex and .nojekyll.
-- [x] Redirect the preview entry to /site/index.html.
-- [x] Add main-push and manual GitHub Pages deployment of public/site/, requiring index.html.
-- [x] Check the report order, adjacent developer link, mobile layouts, navigation and static assets.
-- [x] Check the public Pages address; it returned 404, so publication is not confirmed.
-
-- [x] Loosen heading spacing and fix one-line mobile header action; remove it from check and report.
-- [x] Draw aligned comparison timelines and an equal-choice example consent banner.
-- [x] Replace repeated tracker findings with the supplied descriptions.
-- [x] Review index, check and report at 375px; check 320px, 393px, 768px and desktop.
-- [x] Verify the currently published address; it opens and shows index, but not these latest corrections yet.
-- [x] Run final delivery tests; all five passed.
-- [ ] Confirm these corrections on GitHub Pages after the workflow deploys them; external deployment remains pending.
+- [x] Extract the supplied look.css, index.html and check-report.html without copying the private attachment.
+- [x] Load look.css after unchanged site.css on all four screens; replace eyebrow with label on check and journey.
+- [x] Check 320, 375, 768 and 1280px for overflow, equal visible choices, record clearance and label contrast.
+- [x] Darken only the green comparison outcome to meet contrast; supplied HTML stays exact.
+- [x] Run delivery tests and check build results; leave base CSS intact and retain supplied look rules.
+- [x] Check GitHub Pages; the previous homepage opens, but the new look is not present yet.
+- [ ] Confirm the approved look on GitHub Pages after the external deployment.
 
 Stop after Step 1. Step 2 is not authorised.
