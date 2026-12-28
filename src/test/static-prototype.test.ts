@@ -32,12 +32,16 @@ describe("Static prototype delivery rules", () => {
     expect(Array.from(document.querySelectorAll(".choice-totals dd")).map((item) => item.textContent)).toEqual(["61%", "27%", "12%"]);
   });
 
-  it("ships the fifteen screens without executable scripts or form submissions", () => {
+  it("ships the fifteen screens without form submissions, and one script only on pricing", () => {
     expect(readdirSync(site).filter((name) => name.endsWith(".html")).sort()).toEqual([...screens].sort());
     for (const screen of screens) {
       const html = readFileSync(resolve(site, screen), "utf8");
-      expect(html).not.toMatch(/<script\b|<form\b|\son\w+\s*=|javascript:/i);
+      expect(html).not.toMatch(/<form\b|\son\w+\s*=|javascript:/i);
+      const scripts = Array.from(html.matchAll(/<script\b[^>]*>/gi)).map((match) => match[0]);
+      expect(scripts).toEqual(screen === "pricing.html" ? ['<script src="assets/pricing.js" defer>'] : []);
     }
+    expect(readdirSync(resolve(site, "assets")).filter((name) => name.endsWith(".js"))).toEqual(["pricing.js"]);
+    expect(readFileSync(resolve(site, "assets/pricing.js"), "utf8")).not.toMatch(/https?:|import\s|require\(|fetch\(/);
   });
 
   it("keeps navigation relative and points every unfinished destination to an existing screen", () => {
@@ -77,14 +81,35 @@ describe("Static prototype delivery rules", () => {
     }
   });
 
-  it("shows the supplied prices on the pricing screen and nowhere a different one", () => {
+  it("shows the supplied slider prices at each checked number of visitors", () => {
+    const parsed = new DOMParser().parseFromString(readFileSync(resolve(site, "pricing.html"), "utf8"), "text/html");
+    document.body.innerHTML = parsed.body.innerHTML;
+    const text = (id: string) => document.getElementById(id)?.textContent;
+    expect([text("slide-count"), text("self-price"), text("done-price"), text("double-price")]).toEqual(["120,000", "€13", "€29", "€17 a month, on Starter"]);
+    new Function(readFileSync(resolve(site, "assets/pricing.js"), "utf8"))();
+    const slider = document.getElementById("visitors") as HTMLInputElement;
+    const at = (stop: number) => {
+      slider.value = String(stop);
+      slider.dispatchEvent(new Event("input"));
+      return [text("slide-count"), text("self-price"), text("self-plan"), text("done-price"), text("double-price")];
+    };
+    expect(at(0)).toEqual(["10,000", "€0", "a month, on Free", "€25", "€9 a month, on Starter"]);
+    expect(at(5)).toEqual(["60,000", "€9", "a month, on Starter", "€25", "€13 a month, on Starter"]);
+    expect(at(10)).toEqual(["120,000", "€13", "a month, on Starter", "€29", "€17 a month, on Starter"]);
+    expect(at(18)).toEqual(["1,000,000", "€45", "a month, on Starter", "€61", "€97 a month, on Pro"]);
+    expect(slider.getAttribute("aria-valuetext")).toBe("1,000,000 visitors a month");
+    document.body.innerHTML = "";
+  });
+
+  it("keeps the managed offer and prints no price outside the supplied list", () => {
     const document = new DOMParser().parseFromString(readFileSync(resolve(site, "pricing.html"), "utf8"), "text/html");
-    const rows = Array.from(document.querySelectorAll(".price-table tbody tr")).map((row) => Array.from(row.children).map((cell) => cell.textContent));
-    expect(rows).toEqual([["5,000", "€0", "€0"], ["60,000", "€9", "€13"], ["120,000", "€13", "€17"]]);
-    expect(document.querySelector(".price-table-card .example")?.textContent).toBe("Example");
     expect(document.querySelector(".year-offer")?.textContent).toBe("€275 a year. Pay for 11 months, get 12.");
     expect(document.querySelector(".month-offer")?.textContent).toBe("Or €25 a month, for at least 3 months. Paying yearly saves you €25.");
-    const allowed = new Set(["€0", "€9", "€13", "€17", "€25", "€29", "€79", "€275"]);
+    expect(document.querySelector(".month-offer + p")?.textContent).toBe("Up to 100,000 visitors a month. Each extra 100,000 costs €4 a month.");
+    expect(document.querySelector(".plan-prices")?.textContent).toBe("Free, €0. Starter, €9 a month. Or €90 a year: two months free.");
+    expect(document.querySelector(".rules li")?.textContent).toBe("Over the limit, the banner stays on, with the free plan's features until the next month.");
+    expect(readFileSync(resolve(site, "setup-install.html"), "utf8")).toContain("<p>We install it and look after it for €275 a year.</p><p>Up to 100,000 visitors a month.</p>");
+    const allowed = new Set(["€0", "€4", "€9", "€13", "€17", "€25", "€29", "€79", "€90", "€275", "€290", "€790"]);
     for (const screen of screens) {
       for (const [amount] of readFileSync(resolve(site, screen), "utf8").matchAll(/€\d+/g)) expect(allowed.has(amount)).toBe(true);
     }
