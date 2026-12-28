@@ -1,5 +1,6 @@
-# Approved text corrections
+# Four approved text additions
 
-- [x] Update the six specified pages, preserving links, design and scripts.
-- [x] Check text fit and links at 320, 375, 768 and 1280 px.
-- [x] Verify both scripts are unchanged and run existing tests.
+- [x] Update setup-done and both home pages using existing styles.
+- [x] Keep the pricing anchor clear of the sticky header.
+- [x] Check text, card and question alignment and links at all four widths.
+- [x] Confirm scripts and preserved sections are unchanged; run existing tests.

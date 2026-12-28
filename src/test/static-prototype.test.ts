@@ -56,9 +56,14 @@ describe("Static prototype delivery rules", () => {
         if (screen === "index.html" && href === "ro/index.html") {
           expect(link.textContent).toBe("RO");
         } else {
-          expect(href).toMatch(/^[^/:]+\.html$/);
+          expect(href).toMatch(/^[^/:]+\.html(?:#[\w-]+)?$/);
         }
-        expect(existsSync(resolve(site, href))).toBe(true);
+        const [file, anchor] = href.split("#");
+        expect(existsSync(resolve(site, file ?? ""))).toBe(true);
+        if (anchor) {
+          const target = new DOMParser().parseFromString(readFileSync(resolve(site, file ?? ""), "utf8"), "text/html");
+          expect(target.getElementById(anchor)).not.toBeNull();
+        }
       }
     }
   });
@@ -140,8 +145,13 @@ describe("Static prototype delivery rules", () => {
       const href = link.getAttribute("href") ?? "";
       if (href.startsWith("#") || href.startsWith("mailto:")) continue;
       if (href === "index.html") continue;
-      expect(href).toMatch(/^\.\.\/[^/:]+\.html$/);
-      expect(existsSync(resolve(site, "ro", href))).toBe(true);
+      expect(href).toMatch(/^\.\.\/[^/:]+\.html(?:#[\w-]+)?$/);
+      const [file, anchor] = href.split("#");
+      expect(existsSync(resolve(site, "ro", file ?? ""))).toBe(true);
+      if (anchor) {
+        const target = new DOMParser().parseFromString(readFileSync(resolve(site, "ro", file ?? ""), "utf8"), "text/html");
+        expect(target.getElementById(anchor)).not.toBeNull();
+      }
       if (href === "../index.html") {
         expect(link.textContent).toBe("EN");
         continue;
