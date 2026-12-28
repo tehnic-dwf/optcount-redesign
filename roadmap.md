@@ -1,6 +1,8 @@
-# Four approved text additions
+# Seven Romanian screens and bilingual map
 
-- [x] Update setup-done and both home pages using existing styles.
-- [x] Keep the pricing anchor clear of the sticky header.
-- [x] Check text, card and question alignment and links at all four widths.
-- [x] Confirm scripts and preserved sections are unchanged; run existing tests.
+- [x] Create the seven Romanian screens with supplied text and shared navigation.
+- [x] Connect matching language switches and Romanian home links.
+- [x] Add Romanian slider formatting without changing calculations.
+- [x] Make the existing prototype map bilingual; leave six deferred screens untranslated.
+- [x] Update and run tests for new pages and bilingual pricing.
+- [x] Check layout, all links and language switches at the four requested widths.

@@ -53,10 +53,10 @@ describe("Static prototype delivery rules", () => {
       for (const link of document.querySelectorAll("a[href]")) {
         const href = link.getAttribute("href") ?? "";
         if (href.startsWith("#") || href.startsWith("mailto:")) continue;
-        if (screen === "index.html" && href === "ro/index.html") {
+        if (href.startsWith("ro/") && screen !== "journey.html") {
           expect(link.textContent).toBe("RO");
         } else {
-          expect(href).toMatch(/^[^/:]+\.html(?:#[\w-]+)?$/);
+          expect(href).toMatch(/^(?:ro\/)?[^/:]+\.html(?:#[\w-]+)?$/);
         }
         const [file, anchor] = href.split("#");
         expect(existsSync(resolve(site, file ?? ""))).toBe(true);
@@ -85,7 +85,7 @@ describe("Static prototype delivery rules", () => {
       const document = new DOMParser().parseFromString(readFileSync(resolve(site, screen), "utf8"), "text/html");
       const menu = Array.from(document.querySelectorAll('nav[aria-label="Mobile navigation"] a')).map((link) => `${link.textContent?.replace(/\s+/g, " ").trim()}>${link.getAttribute("href")}`);
       if (publicScreens.includes(screen)) {
-        if (screen === "index.html") expect(menu.shift()).toBe("RO>ro/index.html");
+        if (["index.html", "check.html", "check-report.html", "pricing.html", "move.html", "tested.html", "support.html"].includes(screen)) expect(menu.shift()).toBe(`RO>ro/${screen}`);
         expect(menu).toEqual(["Pricing>pricing.html", "Move from another tool>move.html", "How we test it>tested.html", "Start free>signup.html", "Log in>day-30.html", "Write to us →>support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
       } else {
         expect(menu).toEqual([]);
@@ -137,15 +137,15 @@ describe("Static prototype delivery rules", () => {
     expect(Array.from(html.matchAll(/<script\b[^>]*>/gi)).map((match) => match[0])).toEqual(['<script src="../assets/demo.js" defer>']);
     expect(document.querySelectorAll("h1")).toHaveLength(1);
     const menu = Array.from(document.querySelectorAll('nav[aria-label="Meniu pentru telefon"] a')).map((link) => `${link.textContent?.replace(/\s+/g, " ").trim()}>${link.getAttribute("href")}`);
-    expect(menu).toEqual(["EN>../index.html", "Prețuri>../pricing.html", "Ai deja alt banner?>../move.html", "Cum testăm>../tested.html", "Începe gratuit>../signup.html", "Intră în cont>../day-30.html", "WhatsApp07•• ••• •••Exemplu>../support.html", "Scrie-ne →>../support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
+    expect(menu).toEqual(["EN>../index.html", "Prețuri>pricing.html", "Ai deja alt banner?>move.html", "Cum testăm>tested.html", "Începe gratuit>../signup.html", "Intră în cont>../day-30.html", "WhatsApp07•• ••• •••Exemplu>support.html", "Scrie-ne →>support.html", "hello@optcount.com>mailto:hello@optcount.com"]);
     expect(document.querySelector(".menu-whatsapp .example")?.textContent).toBe("Exemplu");
-    expect(document.querySelector(".menu-company")?.textContent).toBe("STAR PLUS EVENTS SRL, BucureștiCUI RO24208379Paginile următoare sunt în engleză.");
+    expect(document.querySelector(".menu-company")?.textContent).toBe("STAR PLUS EVENTS SRL, BucureștiCUI RO24208379Contul și instalarea sunt încă în engleză.");
     expect(html.replace(/<svg[\s\S]*?<\/svg>|RO24208379|2026|14:07|10\.000|60\.000|120\.000/g, "")).not.toMatch(/\d{4,}/);
     for (const link of document.querySelectorAll("a[href]")) {
       const href = link.getAttribute("href") ?? "";
       if (href.startsWith("#") || href.startsWith("mailto:")) continue;
       if (href === "index.html") continue;
-      expect(href).toMatch(/^\.\.\/[^/:]+\.html(?:#[\w-]+)?$/);
+      expect(href).toMatch(/^(?:\.\.\/)?[^/:]+\.html(?:#[\w-]+)?$/);
       const [file, anchor] = href.split("#");
       expect(existsSync(resolve(site, "ro", file ?? ""))).toBe(true);
       if (anchor) {
@@ -156,15 +156,15 @@ describe("Static prototype delivery rules", () => {
         expect(link.textContent).toBe("EN");
         continue;
       }
-      const noted = link.textContent?.includes("în engleză") || link.nextElementSibling?.textContent === "în engleză" || link.closest("nav")?.textContent?.includes("în engleză") || link.closest(".hero-copy, .closing-box, .section-grid > div")?.querySelector(".en-line")?.textContent === "Paginile următoare sunt în engleză.";
-      if (!link.classList.contains("header-check")) expect(noted).toBe(true);
+      const noted = link.textContent?.includes("în engleză") || link.nextElementSibling?.textContent === "în engleză" || link.closest("nav")?.textContent?.includes("în engleză") || link.closest(".hero-copy, .closing-box, .section-grid > div")?.querySelector(".en-line")?.textContent === "Contul și instalarea sunt încă în engleză.";
+      if (["../signup.html", "../day-30.html"].includes(href)) expect(noted).toBe(true);
     }
     const english = new DOMParser().parseFromString(readFileSync(resolve(site, "index.html"), "utf8"), "text/html");
     expect(Array.from(english.querySelectorAll('a[href="ro/index.html"]')).map((link) => link.textContent)).toEqual(["RO", "RO", "RO"]);
     expect(Array.from(document.querySelectorAll('a[href="../index.html"]')).map((link) => link.textContent)).toEqual(["EN", "EN", "EN"]);
     expect(document.querySelector("nav[aria-label=\"Meniu pentru telefon\"] > :first-child")?.textContent).toBe("EN / RO");
     expect(english.querySelector("nav[aria-label=\"Mobile navigation\"] > :first-child")?.textContent).toBe("EN / RO");
-    expect(readdirSync(site).filter((name) => name.endsWith(".html") && readFileSync(resolve(site, name), "utf8").includes("menu-lang"))).toEqual(["index.html"]);
+    expect(readdirSync(site).filter((name) => name.endsWith(".html") && readFileSync(resolve(site, name), "utf8").includes("menu-lang")).sort()).toEqual(["index.html", "check.html", "check-report.html", "pricing.html", "move.html", "tested.html", "support.html"].sort());
     const order = (page: Document) => Array.from(page.querySelectorAll("main > section")).map((section) => section.className);
     expect(order(document)).toEqual(order(english));
   });
